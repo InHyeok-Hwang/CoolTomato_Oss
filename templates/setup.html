@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}투자 시작{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('backup_page') }}">기존 JSON 백업으로 계좌 복원하기</a></p>
+  <div class="page-heading">
+    <p class="eyebrow">첫 모의투자</p>
+    <h1>어떤 금액으로 시작할까요?</h1>
+    <p>초기 투자금을 선택하면 주식과 코인을 가상으로 거래할 수 있어요.</p>
+    <div class="notice">
+  시작 후에는 <strong>내 자산</strong>에서 <strong>+1일 / +7일 / +30일</strong>을 눌러 투자 날짜를 진행할 수 있어요.
+  주식은 선택한 날짜에 가격이 있을 때만 주문할 수 있어요. 주말·휴장일에는 날짜를 진행해 주세요. 코인은 해당 날짜의 가격이 있으면 주말에도 거래할 수 있어요.
+  주식은 1주 단위라 보유 현금이 1주 가격보다 적으면 매수할 수 없어요.
+  주식 시세 조회에 실패하면 데모 데이터가 사용될 수 있으니, 종목 화면 위쪽의 가격 출처 표시를 확인해 주세요.
+</div>
+  </div>
+  <form class="panel setup-form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field" for="start_day">시작 날짜
+      <input id="start_day" type="date" name="start_day" min="{{ first_day }}" max="{{ last_start }}"
+             value="{{ request.form.get('start_day', first_day) }}" required>
+      <small>{{ first_day }}부터 {{ last_start }}까지 선택할 수 있어요. 해당 날짜에 일봉이 있는 종목만 거래할 수 있어요.</small>
+    </label>
+    <fieldset>
+      <legend>투자 시나리오</legend>
+      <div class="scenario-grid">
+        {% for code, (label, amount) in scenarios.items() %}
+          <label class="scenario">
+            <input type="radio" name="scenario" value="{{ code }}" {% if request.form.get('scenario', 'student') == code %}checked{% endif %} required>
+            <span>{{ label }}<strong>{{ amount | money if amount else '직접 입력' }}</strong></span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label class="field custom-amount" for="amount">자유 설정 금액 (원)
+      <input id="amount" type="number" name="amount" min="1" max="{{ max_cash }}" step="1" inputmode="numeric"
+             placeholder="예: 2000000" value="{{ request.form.get('amount', '') }}">
+      <small>자유 설정을 선택하면 1원부터 10억 원까지 입력할 수 있어요.</small>
+    </label>
+    <button class="button primary" type="submit">모의투자 시작하기</button>
+  </form>
+{% endblock %}
