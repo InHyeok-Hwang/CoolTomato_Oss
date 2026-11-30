@@ -46,7 +46,7 @@
         <h2>모의 주문</h2>
         <p>보유 현금 <strong>{{ account.cash | money }}</strong> · 보유 수량 <strong>{{ held | quantity }}</strong></p>
         {% if quote and not account.finished %}
-          <form method="post" action="{{ url_for('trade', symbol=symbol) }}">
+          <form method="post" action="{{ url_for('trade', symbol=symbol) }}" data-order-estimate data-unit-price="{{ quote.price }}">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="account_id" value="{{ account.id }}">
             <input type="hidden" name="day" value="{{ account.current_day }}">
@@ -58,6 +58,11 @@
                      maxlength="19" placeholder="{{ '예: 0.001' if instrument.kind == 'coin' else '예: 1' }}" required>
               <small>{{ '소수점 아래 8자리까지 입력할 수 있어요.' if instrument.kind == 'coin' else '1주 단위로 거래해요.' }}</small>
             </label>
+            <div class="order-estimate" aria-live="polite" aria-atomic="true">
+              <span>예상 주문 금액</span>
+              <output id="estimated-amount" for="quantity">수량을 입력하면 계산돼요.</output>
+              <small>현재 가격 기준 예상 금액이며, 실제 체결 전 서버에서 다시 확인해요. 수수료·세금은 반영하지 않아요.</small>
+            </div>
             <div class="order-buttons">
               <button class="button buy" name="side" value="buy">모의 매수</button>
               <button class="button sell" name="side" value="sell">모의 매도</button>
@@ -71,4 +76,5 @@
 {% block scripts %}
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script defer src="{{ url_for('static', filename='market.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='order-estimate.js') }}"></script>
 {% endblock %}
