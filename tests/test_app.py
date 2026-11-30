@@ -44,6 +44,9 @@ class AppTests(unittest.TestCase):
         self.assertIn("1,000,000원", self.start().get_data(as_text=True))
         order = self.form("/market?symbol=AAPL")
         self.assertEqual(order["source"], DEMO)
+        self.assertIn('data-order-estimate', self.client.get("/market?symbol=AAPL").get_data(as_text=True))
+        self.assertIn('id="estimated-amount"', self.client.get("/market?symbol=AAPL").get_data(as_text=True))
+        self.assertIn('order-estimate.js', self.client.get("/market?symbol=AAPL").get_data(as_text=True))
         result = self.client.post("/trade/AAPL", data={**order, "side": "buy", "quantity": "1"},
                                   follow_redirects=True)
         self.assertIn("모의 매수가 체결", result.get_data(as_text=True))
