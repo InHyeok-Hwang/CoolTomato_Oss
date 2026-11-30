@@ -67,6 +67,9 @@ class BackupTests(unittest.TestCase):
             lambda d: d["trades"][1].update(request_id="a" * 32),
             lambda d: d["trades"][0].update(source="fake"),
             lambda d: d["checkpoints"].append(d["checkpoints"][0]),
+            lambda d: (d["account"].update(current_day="2024-01-02"),
+                       d["checkpoints"][0].update(total=0),
+                       d["checkpoints"].append({"day": "2024-01-02", "total": 1000000})),
             lambda d: d.update(sql="DROP TABLE account"),
         ]
         for mutate in mutations:

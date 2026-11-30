@@ -153,6 +153,8 @@ def validate(data):
         previous_day = row["day"]
     require(checkpoints[0]["day"] == account["start_day"])
     require(checkpoints[-1]["day"] == account["current_day"])
+    if len(checkpoints) > 1:
+        require(checkpoints[0]["total"] == account["initial_cash"])
     # Checkpoint prices cannot be authenticated without the historical provider.
     # This is a personal backup, not a signed score or competition submission.
 
