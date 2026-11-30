@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}내 자산{% endblock %}
 {% block content %}
+<p><a href="{{ url_for('backup_page') }}">계좌 백업·복원</a></p>
   <div class="page-heading heading-row">
     <div>
       <p class="eyebrow">{{ scenario }} 시나리오</p>

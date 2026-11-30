@@ -4,6 +4,9 @@ from pathlib import Path
 import re
 import secrets
 import os
+import backup
+import sqlite3
+from flask import Response
 
 from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 
@@ -85,6 +88,8 @@ def create_app(config=None):
 
     @app.before_request
     def validate_form():
+        if request.endpoint == "backup_page" and request.method == "POST":
+            request.max_content_length = backup.MAX_BYTES + 65536
         if request.method == "POST":
             expected = session.get("csrf", "")
             received = request.form.get("csrf", "")
@@ -227,6 +232,43 @@ def create_app(config=None):
             return redirect(url_for("setup_page"))
         trades = connection.execute("SELECT * FROM trades ORDER BY id DESC").fetchall()
         return render_template("history.html", trades=trades, to_quantity=trading.quantity)
+
+    @app.get("/backup/download")
+    def download_backup():
+        try:
+            raw = backup.export_account(connection_for_request())
+        except backup.BackupError as error:
+            flash(str(error), "error")
+            return redirect(url_for("backup_page"))
+        return Response(raw, mimetype="application/json", headers={
+            "Content-Disposition": 'attachment; filename="cooltomato-account.json"'})
+
+    @app.route("/backup", methods=["GET", "POST"])
+    def backup_page():
+        connection = connection_for_request()
+        if request.method == "POST":
+            try:
+                if request.form.get("confirm") != "yes":
+                    raise backup.BackupError("현재 계좌를 교체하는 것에 동의해 주세요.")
+                uploaded = request.files.get("backup_file")
+                if uploaded is None:
+                    raise backup.BackupError("JSON 백업 파일을 선택해 주세요.")
+                data = backup.decode(uploaded.stream.read(backup.MAX_BYTES + 1))
+                backup.restore_account(connection, data, request.form.get("account_id", ""))
+            except backup.BackupError as error:
+                flash(str(error), "error")
+            except sqlite3.DatabaseError:
+                app.logger.exception("Account restore rolled back")
+                flash("저장에 실패해 복원을 취소했어요. 기존 계좌는 유지됩니다.", "error")
+            else:
+                session["csrf"] = secrets.token_hex(24)
+                flash("계좌를 복원했어요. 다른 탭은 새로고침해 주세요.", "success")
+                return redirect(url_for("dashboard"))
+        return render_template("backup.html", account=trading.account(connection))
+
+    @app.errorhandler(413)
+    def too_large(_error):
+        return "파일 또는 요청이 너무 커요. 백업 파일은 2MiB 이하로 선택해 주세요.", 413
 
     @app.post("/reset")
     def reset_page():
