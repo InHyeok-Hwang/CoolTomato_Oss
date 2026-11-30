@@ -124,6 +124,10 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); }
 .chart-values ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; }
 .order-panel p { margin: .45rem 0 .8rem; }
 .order-panel .field { max-width: 20rem; }
+.order-estimate { display: grid; gap: .3rem; max-width: 26rem; margin-top: .9rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .7rem; background: #f7f9fd; }
+.order-estimate span { color: var(--muted); font-size: .85rem; }
+.order-estimate output { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.order-estimate small { color: var(--muted); font-weight: 400; }
 .order-buttons { display: flex; gap: .65rem; margin-top: .85rem; }
 .table-wrap { overflow-x: auto; margin-top: .55rem; }
 table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: left; font-size: .9rem; }
