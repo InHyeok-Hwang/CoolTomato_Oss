@@ -44,12 +44,12 @@
 
 ## 로컬 실행 (Windows)
 
-Python 3.11 이상과 Git을 설치하고 PowerShell에서 실행합니다.
+Python 3.13과 Git을 설치하고 PowerShell에서 실행합니다. GitHub Actions도 Python 3.13으로 실행됩니다.
 
 ```powershell
 git clone https://github.com/InHyeok-Hwang/CoolTomato_Oss.git
 cd CoolTomato_Oss
-py -3 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
@@ -64,6 +64,8 @@ py -3 -m venv .venv
 | market.py | 과거 시세, 환율, 거래 가능 날짜 |
 | trading.py, db.py | 주문 검증, 거래 및 저장 |
 | simulation.py | 시간 진행과 투자 결과 |
+| backup.py | JSON 계좌 백업·복원 검증 |
+| serve.py, render.yaml | Waitress 서버 실행과 Render 무료 배포 설정 |
 | coach.py | 규칙 기반 투자 분석 |
 | tests/ | 자동 테스트 |
 | docs/ | 사용법, 개발 및 검증 기록 |
@@ -96,7 +98,7 @@ PR 제출 계정 기준이며, AI 보조 작업과 사람의 직접 검증은 �
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-최종 기능 통합 PR의 Windows 및 Ubuntu Python 3.13 자동 테스트 통과. [검증 기록](../../actions)에서 실행 결과를 확인할 수 있습니다. 실제 브라우저 수동 검증은 별도로 구분합니다.
+최종 기능 통합 PR의 Windows 및 Ubuntu Python 3.13 자동 테스트 통과. [검증 기록](../../actions)에서 실행 결과를 확인할 수 있습니다. 최종 `main`을 복제해 Python 3.12에서 테스트 33개를 다시 통과했습니다. Render의 브라우저 검증 범위는 [발표 및 검증 체크리스트](docs/DEMO-CHECKLIST.md#공개-사이트-브라우저-검증)에 기록했습니다.
 
 ## 문서 및 참고 자료
 
